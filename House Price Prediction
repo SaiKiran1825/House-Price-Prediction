@@ -1,0 +1,104 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import sklearn.datasets
+from sklearn.model_selection import train_test_split
+from xgboost import XGBRegressor
+from sklearn import metrics
+
+# fetch dataset
+hp = sklearn.datasets.fetch_california_housing()
+
+hp
+
+# convert data into pandas and add columns
+df= pd.DataFrame(hp.data, columns=hp.feature_names)
+
+df.head()
+
+# add the targeted output values
+df["Target"]=hp.target
+
+df.head()
+
+df.shape
+
+df.columns
+
+df.isnull().sum()
+
+df.describe()
+
+# understand the correlation btw various features in dataset
+corr=df.corr()
+
+# create a heatmap to correaltion
+plt.figure(figsize=(7,7))
+sns.heatmap(
+    corr,
+    cbar=True,            # Show color bar on the side
+    square=True,          # Make each cell square
+    fmt=".1f",            # Display values with 1 decimal place
+    annot=True,           # Show correlation values inside cells
+    annot_kws={"size": 8},# Font size of annotations
+    cmap="Reds"           # Use the red color map
+)
+plt.show()
+
+# Feature Selection
+X=df.drop(["Target"], axis=1)
+y=df["Target"]
+
+print(X)
+print(y)
+
+# Split Data into Train and Test
+X_train,X_test,y_train,y_test=train_test_split(X,y,test_size=0.2,random_state=2)
+# 1 data split into different way
+# 2 data split into same way
+
+X.shape
+
+X_train.shape
+
+X_test.shape
+
+# Model Training
+# XGB Regressor
+model=XGBRegressor()
+
+# Training the model with X,y(train)
+model.fit(X_train,y_train)
+
+# predict on training data
+predict_1=model.predict(X_train)
+
+print(predict_1)
+
+# Evaluation Metrics
+# R square Error
+score_1 = metrics.r2_score(y_train, predict_1)
+print("R Squared Error:",score_1)
+# MAE
+socre_2 = metrics.mean_absolute_error(y_train, predict_1)
+print("Mean Absolute Error:",socre_2)
+
+# Predict on test data
+predict_2=model.predict(X_test)
+
+print(predict_2)
+
+# R square Error
+score_1_1 = metrics.r2_score(y_test, predict_2)
+print("R Squared Error:",score_1_1)
+# MAE
+score_2_2 = metrics.mean_absolute_error(y_test, predict_2)
+print("Mean Absolute Error:",score_2_2)
+
+#Visualization the Actual and Predicted Values
+plt.scatter(y_test,predict_2)
+plt.xlabel("Actual values")
+plt.ylabel("Predicted values")
+plt.title("Actual vs Predicted")
+plt.show()
